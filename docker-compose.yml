@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: ./backend/OrbitBoard.Api
+    container_name: orbitboard-backend
+    ports:
+      - "${BACKEND_PORT:-5200}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      CORS_ORIGINS: http://localhost:${FRONTEND_PORT:-5173}
+    networks:
+      - orbitboard
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:${BACKEND_PORT:-5200}
+    container_name: orbitboard-frontend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      - backend
+    networks:
+      - orbitboard
+
+networks:
+  orbitboard:
+    driver: bridge

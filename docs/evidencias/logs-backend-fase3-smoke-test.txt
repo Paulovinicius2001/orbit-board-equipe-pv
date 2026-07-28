@@ -1,0 +1,10 @@
+orbitboard-backend  | warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]
+orbitboard-backend  |       Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+orbitboard-backend  | info: Microsoft.Hosting.Lifetime[14]
+orbitboard-backend  |       Now listening on: http://[::]:8080
+orbitboard-backend  | info: Microsoft.Hosting.Lifetime[0]
+orbitboard-backend  |       Application started. Press Ctrl+C to shut down.
+orbitboard-backend  | info: Microsoft.Hosting.Lifetime[0]
+orbitboard-backend  |       Hosting environment: Development
+orbitboard-backend  | info: Microsoft.Hosting.Lifetime[0]
+orbitboard-backend  |       Content root path: /app
