@@ -1,200 +1,103 @@
-# OrbitBoard — Instruções para iniciar o trabalho da equipe
+# OrbitBoard
 
-Este documento descreve como obter o código-fonte base do projeto **OrbitBoard**, criar um repositório próprio da equipe no GitHub e realizar todo o desenvolvimento nesse novo repositório.
+Painel didático de acompanhamento de projetos, tarefas e equipe — trabalho final do Módulo 5 (Integração Full Stack), desenvolvido a partir da aplicação base fornecida pelo docente (Opção A).
 
-> **Importante:** o repositório fornecido pelo docente deve ser utilizado apenas como fonte inicial. Cada equipe deverá trabalhar exclusivamente em seu próprio repositório.
+## Integrantes da equipe
 
----
+| Nome | GitHub | Contribuição |
+|---|---|---|
+| `_______` | [@Paulovinicius2001](https://github.com/Paulovinicius2001) | `_______` |
 
-## 1. Clonar o repositório base
+_Atualizar com o nome completo e a contribuição de cada integrante antes da entrega (seção 7 e 12.10 das instruções do trabalho)._
 
-Abra um terminal e execute:
+## Descrição e objetivo didático
 
+OrbitBoard permite cadastrar projetos e tarefas, atribuí-los a integrantes de uma equipe e acompanhar o progresso pelo dashboard. O objetivo do trabalho não é o produto em si, mas demonstrar, na prática, a integração entre front-end, back-end/API e infraestrutura conteinerizada: comunicação HTTP/JSON, CORS, variáveis de ambiente, Docker/Docker Compose e organização de repositório com Git/GitHub.
+
+## Arquitetura resumida
+
+- **Front-end**: React 18 + Vite, servido em produção por Nginx.
+- **Back-end/API**: ASP.NET Core 8, dados em memória, Swagger/OpenAPI, respostas de erro padronizadas (`ProblemDetails`).
+- **Infraestrutura**: containers Docker para front e back, orquestrados via `docker-compose.yml`, em rede dedicada.
+
+Diagrama completo e decisões técnicas: [`docs/arquitetura.md`](docs/arquitetura.md).
+
+## Tecnologias utilizadas
+
+- .NET 8 / ASP.NET Core, Swashbuckle (Swagger)
+- React 18, Vite, React Router
+- Docker, Docker Compose, Nginx
+- GitHub Actions (CI)
+
+## Como executar
+
+### Localmente (sem Docker)
+
+Backend (a partir de `backend/`):
 ```bash
-git clone https://github.com/denkencapacitacao/orbit-board-project.git
+dotnet restore OrbitBoard.Api.sln
+dotnet run --project OrbitBoard.Api
 ```
 
-Acesse a pasta criada:
-
+Frontend (a partir de `frontend/`, em outro terminal):
 ```bash
-cd orbit-board-project
+npm install
+npm run dev
 ```
 
-Confirme o estado do projeto:
+Detalhes e variáveis específicas de cada camada: [`backend/README.md`](backend/README.md) e [`frontend/README.md`](frontend/README.md).
 
+### Via Docker Compose (recomendado)
+
+A partir da raiz do repositório:
 ```bash
-git status
+cp .env.example .env
+docker compose up --build
 ```
 
----
-
-## 2. Criar o repositório remoto da equipe no GitHub
-
-No GitHub:
-
-1. Clique em **New repository**.
-2. Defina um nome para o repositório da equipe, por exemplo:
-
-   ```text
-   orbit-board-equipe-01
-   ```
-
-3. Escolha a visibilidade solicitada pelo docente.
-4. Não marque as opções de criação automática de `README`, `.gitignore` ou licença.
-5. Clique em **Create repository**.
-6. Adicione os demais integrantes da equipe como colaboradores.
-
-Copie a URL HTTPS do repositório criado. Exemplo:
-
-```text
-https://github.com/NOME-DO-USUARIO/orbit-board-equipe-01.git
-```
-
----
-
-## 3. Subir o código-fonte para o repositório próprio
-
-Verifique o remoto atual:
-
+Para derrubar:
 ```bash
-git remote -v
+docker compose down
 ```
 
-Renomeie o repositório do docente para `upstream`:
+## URLs de acesso
 
-```bash
-git remote rename origin upstream
-```
+| Serviço | URL |
+|---|---|
+| Front-end | http://localhost:5173 |
+| Front-end (health check) | http://localhost:5173/health |
+| Back-end/API | http://localhost:5200 |
+| Swagger | http://localhost:5200/swagger |
+| Back-end (health check) | http://localhost:5200/health |
 
-Adicione o repositório da equipe como novo `origin`:
+## Endpoints principais da API
 
-```bash
-git remote add origin https://github.com/NOME-DO-USUARIO/orbit-board-equipe-01.git
-```
+Resumo — contrato completo com exemplos de request/response em [`docs/contrato-api.md`](docs/contrato-api.md).
 
-Substitua a URL acima pela URL real do repositório da equipe.
+| Recurso | Endpoints |
+|---|---|
+| Dashboard | `GET /api/dashboard` |
+| Projetos | `GET/POST /api/projects`, `GET/PUT/DELETE /api/projects/{id}` |
+| Tarefas | `GET/POST /api/tasks`, `GET/PUT/DELETE /api/tasks/{id}`, `PATCH /api/tasks/{id}/status` |
+| Equipe | `GET /api/team-members` |
 
-Verifique:
+## Variáveis de ambiente
 
-```bash
-git remote -v
-```
+Definidas em [`.env.example`](.env.example) (raiz, usado pelo Docker Compose) e [`frontend/.env.example`](frontend/.env.example) (uso local sem Docker).
 
-O resultado deverá ser semelhante a:
+| Variável | Onde | Descrição |
+|---|---|---|
+| `BACKEND_PORT` | raiz | Porta publicada no host para o backend (padrão `5200`). |
+| `FRONTEND_PORT` | raiz | Porta publicada no host para o frontend (padrão `5173`). |
+| `VITE_API_URL` | frontend | URL da API usada pelo frontend (embutida em build-time). |
+| `CORS_ORIGINS` | backend | Origem(ns) permitida(s) pelo CORS da API, separadas por vírgula. |
 
-```text
-origin    https://github.com/NOME-DO-USUARIO/orbit-board-equipe-01.git (fetch)
-origin    https://github.com/NOME-DO-USUARIO/orbit-board-equipe-01.git (push)
-upstream  https://github.com/denkencapacitacao/orbit-board-project.git (fetch)
-upstream  https://github.com/denkencapacitacao/orbit-board-project.git (push)
-```
+## Evidências e testes
 
-Envie o código inicial:
+Roteiro de testes manuais, logs de containers e prints de validação: [`docs/evidencias-testes.md`](docs/evidencias-testes.md).
 
-```bash
-git branch -M main
-git push -u origin main
-```
+Roteiro da apresentação técnica: [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md).
 
-Depois, confirme no GitHub se todos os arquivos foram publicados corretamente.
+## Fluxo de trabalho Git da equipe
 
----
-
-## 4. Trabalhar somente no repositório da equipe
-
-A partir desse momento, todos os integrantes deverão clonar o repositório próprio da equipe:
-
-```bash
-git clone https://github.com/NOME-DO-USUARIO/orbit-board-equipe-01.git
-```
-
-Acesse a pasta:
-
-```bash
-cd orbit-board-equipe-01
-```
-
-Antes de iniciar uma nova atividade:
-
-```bash
-git switch main
-git pull origin main
-```
-
-Crie uma branch específica:
-
-```bash
-git switch -c feature/nome-da-atividade
-```
-
-Exemplo:
-
-```bash
-git switch -c feature/melhoria-tela-projetos
-```
-
-Após realizar as alterações:
-
-```bash
-git status
-git add .
-git commit -m "feat: descreve objetivamente a alteração"
-git push -u origin feature/nome-da-atividade
-```
-
-Depois, abra um **Pull Request** no GitHub para integrar a branch à branch principal definida pela equipe.
-
----
-
-## Fluxo resumido
-
-```text
-Repositório do docente
-        ↓ git clone
-Cópia local inicial
-        ↓ novo origin
-Repositório da equipe
-        ↓ branches e pull requests
-Desenvolvimento colaborativo
-```
-
----
-
-## Regras importantes
-
-- Não trabalhar diretamente no repositório do docente.
-- Não enviar alterações para o remoto `upstream`.
-- Utilizar o repositório da equipe como `origin`.
-- Criar branches para funcionalidades, correções e documentação.
-- Fazer commits pequenos e com mensagens claras.
-- Atualizar a branch principal antes de iniciar uma nova atividade.
-- Utilizar Pull Requests para revisar e integrar alterações.
-- Garantir que todos os integrantes tenham acesso ao repositório próprio.
-
----
-
-## Comandos principais
-
-```bash
-# Clonar o projeto base
-git clone https://github.com/denkencapacitacao/orbit-board-project.git
-cd orbit-board-project
-
-# Manter o repositório do docente como referência
-git remote rename origin upstream
-
-# Conectar o repositório da equipe
-git remote add origin https://github.com/NOME-DO-USUARIO/orbit-board-equipe-01.git
-
-# Enviar o código inicial
-git branch -M main
-git push -u origin main
-
-# Criar uma branch de trabalho
-git switch -c feature/nome-da-atividade
-
-# Registrar e enviar alterações
-git add .
-git commit -m "feat: descreve objetivamente a alteração"
-git push -u origin feature/nome-da-atividade
-```
+Como o repositório da equipe foi configurado a partir do repositório do docente (remotos `origin`/`upstream`), regras de branches e Pull Requests: [`docs/git-workflow.md`](docs/git-workflow.md).
